@@ -1,0 +1,491 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "tetrabin",
+  "category": "binning",
+  "source": {
+    "files": [
+      "run.sh",
+      "src/binner.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6.1-sol",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA",
+      "read": true
+    },
+    {
+      "id": "depth",
+      "label": "Depth table",
+      "format": "mean, variance per sample",
+      "read": true
+    },
+    {
+      "id": "bams",
+      "label": "BAM manifest",
+      "format": "text",
+      "read": false
+    }
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "title": "Read contigs and depth",
+      "detail": "Select contigs at least 1,000 bp; read sequence and sample depth.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "contigs",
+        "depth"
+      ],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            610,
+            610
+          ],
+          "snippet": "omp_set_num_threads(threads);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            623,
+            623
+          ],
+          "snippet": "if (contigs[i].len >= P.min_feat)"
+        },
+        {
+          "file": "run.sh",
+          "lines": [
+            15,
+            15
+          ],
+          "snippet": "exec \"$BIN\" \"$1\" \"$2\" \"$3\" \"$4\" \"$THREADS\""
+        }
+      ]
+    },
+    {
+      "id": "composition",
+      "title": "Encode composition",
+      "detail": "136 canonical four-mer frequencies, with a centred log-ratio transform.",
+      "methods": [
+        "composition_features/kmer_profile/tetranucleotide"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            144,
+            144
+          ],
+          "snippet": "static const int NT = 136;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            162,
+            162
+          ],
+          "snippet": "l[i] = log((cnt[i] + 0.5) / (tot + 0.5 * NT));"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            166,
+            166
+          ],
+          "snippet": "for (int i = 0; i < NT; i++) out[i] = (float)(l[i] - lsum);"
+        }
+      ]
+    },
+    {
+      "id": "noise",
+      "title": "Model depth and variance",
+      "detail": "Log mean depth; depth and composition uncertainty depend on contig length.",
+      "methods": [
+        "coverage_features/absolute_depth/log_mean",
+        "noise_model/depth_uncertainty/sampling_error_of_mean",
+        "noise_model/composition_uncertainty/length_dependent_variance"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            638,
+            638
+          ],
+          "snippet": "sig_t[q] = P.tnf_a / L + P.tnf_b;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            641,
+            641
+          ],
+          "snippet": "lcov[(size_t)q * S + s] = log(m + eps);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            642,
+            642
+          ],
+          "snippet": "vcov[(size_t)q * S + s] = 150.0 * (v + eps) / ((m + eps) * (m + eps) * L);"
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "Compare contigs",
+      "detail": "Sum variance-weighted log-depth differences and composition distance.",
+      "methods": [
+        "distance/noise_normalised_statistic/variance_weighted_sum"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            258,
+            258
+          ],
+          "snippet": "float zt = dt / (sig_t[i] + sig_t[j]);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            263,
+            263
+          ],
+          "snippet": "dc += d * d / (vcov[(size_t)i * S + s] + vcov[(size_t)j * S + s] + t2);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            265,
+            265
+          ],
+          "snippet": "return dc + (float)P.beta * zt;"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Build the core graph",
+      "detail": "Use 30 near neighbours; weight links by distance and shared neighbours.",
+      "methods": [
+        "graph_construction/similarity_graph/knn_graph"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            662,
+            662
+          ],
+          "snippet": "if (contigs[sel[q]].len >= P.min_len)"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            690,
+            690
+          ],
+          "snippet": "if ((int)r.size() > K) r.resize(K);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            721,
+            721
+          ],
+          "snippet": "double j = (double)sh / (A.size() + B.size() - sh);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            722,
+            722
+          ],
+          "snippet": "w *= pow(j, P.snn);"
+        }
+      ]
+    },
+    {
+      "id": "cluster",
+      "title": "Find communities",
+      "detail": "Louvain modularity; resolution grows with the number of core contigs.",
+      "methods": [
+        "clustering_core/graph_community_detection/modularity_optimisation"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            750,
+            750
+          ],
+          "snippet": "double gamma = P.gamma > 0 ? P.gamma : max(1.0, NC / P.ntarget);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            752,
+            752
+          ],
+          "snippet": "vector<int> memb = louvain(g, gamma);"
+        }
+      ]
+    },
+    {
+      "id": "connected",
+      "title": "Separate disconnected groups",
+      "detail": "Split each community into its connected parts before merging fragments.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            767,
+            767
+          ],
+          "snippet": "if (comp[v] < 0 && memb[v] == memb[u]) { comp[v] = nc; st.push_back(v); }"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "Merge linked fragments",
+      "detail": "Merge communities with strong normalised connectivity and similar composition.",
+      "methods": [
+        "refinement/merge/connectivity_merge"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            807,
+            807
+          ],
+          "snippet": "return it->second / max(1e-12, min(vol[a], vol[b]));"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            823,
+            823
+          ],
+          "snippet": "if (tdist(h.a, h.b) > P.split_td) continue;"
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "title": "Split mixed bins",
+      "detail": "Test a graph bipartition; keep splits with low conductance and enough bases.",
+      "methods": [
+        "refinement/split/graph_bipartition"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            473,
+            473
+          ],
+          "snippet": "if (depth > 12 || bp < 2 * P.split_min_bp || nodes.size() < 20) { out.push_back(nodes); return; }"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            591,
+            591
+          ],
+          "snippet": "phi < P.split_phi"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            597,
+            597
+          ],
+          "snippet": "split_rec(g, na_, blen, out, depth + 1);"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            598,
+            598
+          ],
+          "snippet": "split_rec(g, nb_, blen, out, depth + 1);"
+        }
+      ]
+    },
+    {
+      "id": "purify",
+      "title": "Remove distant contigs",
+      "detail": "Compare core contigs with bin centroids; discard distant assignments.",
+      "methods": [
+        "refinement/purification/outlier_removal"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            941,
+            941
+          ],
+          "snippet": "if (d > P.outlier_d) { memb[c] = -1; removed++; }"
+        }
+      ]
+    },
+    {
+      "id": "recruit",
+      "title": "Recruit short contigs",
+      "detail": "Contigs of 1,000–1,499 bp join a bin with 80 % of the seven-neighbour vote.",
+      "methods": [
+        "refinement/recruitment/neighbour_vote"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            974,
+            974
+          ],
+          "snippet": "if (kk == 0 || r[0].first > P.rec_dmax) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            987,
+            987
+          ],
+          "snippet": "if (bw >= 0.8 * tw) { label[q] = best; rec++; }"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Keep bins and write labels",
+      "detail": "Keep bins of at least 200 kb; relax filters or use one bin if no labels remain.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            999,
+            999
+          ],
+          "snippet": "if (b < 0 || bsize[b] < P.min_bin) continue;"
+        },
+        {
+          "file": "src/binner.cpp",
+          "lines": [
+            1000,
+            1000
+          ],
+          "snippet": "fprintf(fo, \"%s\\tbin_%d\\n\", contigs[sel[q]].name.c_str(), b);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "read"
+    ],
+    [
+      "composition"
+    ],
+    [
+      "noise"
+    ],
+    [
+      "distance"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "cluster"
+    ],
+    [
+      "connected"
+    ],
+    [
+      "merge"
+    ],
+    [
+      "split"
+    ],
+    [
+      "purify"
+    ],
+    [
+      "recruit"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 8,
+      "last_row": 8,
+      "label": "Repeat on each half, up to 12 levels"
+    }
+  ],
+  "bypass": [
+    {
+      "from": "noise",
+      "to": "recruit",
+      "label": "1,000–1,499 bp"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bins",
+      "label": "bins.tsv",
+      "format": "contig and bin per line"
+    }
+  ]
+}
