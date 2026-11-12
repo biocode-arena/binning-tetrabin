@@ -22,18 +22,12 @@ Rank 3 of 24 in the binning Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How tetrabin 0.1.0 works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-Tetrabin reads contig lengths and per-sample mean and variance depth from the depth table, and computes 136 reverse-complement-canonical tetranucleotide frequencies (centered log ratio) for contigs of at least 1,000 bp.
-Pair distance sums squared log-depth differences, scaled by the depth variances and a floor of 0.15 log units, plus 8 times a length-aware composition distance.
-Contigs of at least 1,500 bp form the core.
-An inverted-file index on a Euclidean embedding proposes 40 candidates per contig.
-The 30 nearest by the full distance, with distance below 40, become edges weighted by an exponential of the distance times the Jaccard overlap of neighbour sets.
-Louvain runs with resolution max(1, core contigs divided by 5000).
-Disconnected communities are split.
-Fragments are greedily merged when normalized inter-community connectivity exceeds 0.1 and composition centroids agree.
-Communities of at least 300 kb on each side are split recursively by sub-Louvain when the cut has low conductance.
-Contigs far from their bin centroid are removed, and contigs of 1,000 to 1,499 bp join a bin when 80 percent of a vote of 7 nearest core neighbours agrees.
-Bins under 200 kb are dropped, with fallbacks so the output is never empty.
-It runs on the CPU with OpenMP and ignores the BAM manifest.
+- Compute 136 canonical tetranucleotide frequencies in centered log ratio form for contigs of at least 1,000 bp
+- Link core contigs of at least 1,500 bp to the 30 nearest candidates with distance below 40
+- Cluster with Louvain at resolution max(1, number of core contigs divided by 5000)
+- Split low-conductance communities recursively by sub-Louvain when each side has at least 300 kb
+- Run on the CPU with OpenMP
+- Drop bins under 200 kb, with fallbacks to ensure nonempty output
 
 ## Design compared with established tools
 
