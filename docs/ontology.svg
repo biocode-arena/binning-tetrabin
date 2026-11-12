@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="1246.51" viewBox="0 0 600 1246.51" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
-<title id="figure-title">tetrabin · binning</title>
-<desc id="figure-description">tetrabin · binning. Rank and scores over 0–100 above a matrix of 38 ontology methods, including 5 outside the reference library. Method similarity S is shown for every mapped established tool.</desc>
+<title id="figure-title">tetrabin 0.1.0 · binning</title>
+<desc id="figure-description">tetrabin 0.1.0 · binning. Rank and scores over 0–100 above a matrix of 38 ontology methods, including 5 outside the reference library. Method similarity S is shown for every mapped established tool.</desc>
 <rect x="0.5" y="0.5" width="599" height="1245.51" fill="#ffffff" stroke="#d5dde1" rx="8"/>
-<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">tetrabin · binning</text>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">tetrabin 0.1.0 · binning</text>
 <text x="16" y="53.68" font-size="13" fill="#202c3a">Rank 3 of 24 · Combined 67.8 (109 % of SOTA baseline) · Quality 71.0 · Speed 90.2</text>
 <text x="268" y="118.826" font-size="12" fill="#202c3a" font-weight="600" transform="rotate(-45 268 114.506)">tetrabin</text>
 <text x="316" y="118.826" font-size="12" fill="#202c3a" font-weight="400" transform="rotate(-45 316 114.506)">MetaBAT2</text>
@@ -370,7 +370,7 @@
 <circle cx="444" cy="964.506" r="1.5" fill="#d5dde1"/>
 </g>
 <g data-method="clustering_core/mixture_model_clustering/variational_bayes_gmm">
-<text x="240" y="984.826" font-size="12" fill="#202c3a" text-anchor="end" font-weight="400">Variational bayes GMM</text>
+<text x="240" y="984.826" font-size="12" fill="#202c3a" text-anchor="end" font-weight="400">Variational Bayes GMM</text>
 <circle cx="268" cy="980.506" r="1.5" fill="#d5dde1"/>
 <circle cx="316" cy="980.506" r="1.5" fill="#d5dde1"/>
 <circle cx="348" cy="980.506" r="1.5" fill="#d5dde1"/>

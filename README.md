@@ -39,7 +39,7 @@ It runs on the CPU with OpenMP and ignores the BAM manifest.
 
 ![tetrabin ranks 3 of 24 in binning (Combined 67.8, SOTA baseline 62.0). It uses 11 ontology methods; 5 are outside the reference library (4 textbook, 1 published in field).](docs/ontology.svg)
 
-*Figure 2. tetrabin 0.1.0 beside the established binning tools. Top: rank and the three scores (0–100); a dark tick on each bar marks the SOTA baseline (Leading SOTA tools). Below: the ontology methods each tool uses, mapped by an LLM onto a draft ontology, and S, their method-level similarity to tetrabin 0.1.0. Shared methods show design resemblance, not copying, quality or novelty; a method outside the reference library can still be published or textbook.*
+*Figure 2. tetrabin beside the established binning tools. Top: rank and the three scores (0–100); a dark tick on each bar marks the SOTA baseline (Leading SOTA tools). Below: the ontology methods each tool uses, mapped by an LLM onto a draft ontology, and S, their method-level similarity to tetrabin. Shared methods show design resemblance, not copying, quality or novelty; a method outside the reference library can still be published or textbook.*
 
 The evidence for each mapped component is in [docs/design_card.md](docs/design_card.md).
 

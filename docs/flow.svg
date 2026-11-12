@@ -13,7 +13,7 @@
 <path d="M174,728 V752" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,841 V865" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,933 V957" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M174,1046 V1094" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1046 V1070 H240.768 V1094" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,1183 V1215" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,1304 V1328" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,1417 V1441" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>

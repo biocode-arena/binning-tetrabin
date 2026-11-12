@@ -1,0 +1,26 @@
+{
+  "ontology_task": "binning-v2",
+  "feed_date": "2026-11-11",
+  "ontology_outside_count": 5,
+  "flow_has_accent_key": true,
+  "flow_stage_count": 12,
+  "tool": "tetrabin",
+  "category": "binning",
+  "flow_stage_titles": [
+    "Read contigs and depth",
+    "Encode composition",
+    "Model depth and variance",
+    "Compare contigs",
+    "Build the core graph",
+    "Find communities",
+    "Separate disconnected groups",
+    "Merge linked fragments",
+    "Split mixed bins",
+    "Remove distant contigs",
+    "Recruit short contigs",
+    "Keep bins and write labels"
+  ],
+  "ontology_row_count": 38,
+  "tool_method_count": 11,
+  "ontology_alt": "tetrabin ranks 3 of 24 in binning (Combined 67.8, SOTA baseline 62.0). It uses 11 ontology methods; 5 are outside the reference library (4 textbook, 1 published in field)."
+}
